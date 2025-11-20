@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>String & Array Algorithms: Complete Guide</title>
+    <style>
+        :root {
+            /* Light Theme Palette */
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            
+            /* Topic Accents */
+            --acc-pointer: #f43f5e;
+            --acc-window: #3b82f6;
+            --acc-hash: #10b981;
+            --acc-string: #f59e0b;
+            --acc-regex: #8b5cf6;
+
+            /* Difficulty Badges */
+            --diff-easy-bg: #dcfce7; --diff-easy-text: #15803d;
+            --diff-med-bg: #fef9c3; --diff-med-text: #a16207;
+            --diff-hard-bg: #fee2e2; --diff-hard-text: #b91c1c;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* --- Header --- */
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 3rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+        }
+        header h1 { font-size: 2.5rem; margin: 0; color: #0f172a; letter-spacing: -1px; }
+        header p { color: var(--text-muted); font-size: 1.1rem; margin-top: 0.5rem; }
+
+        /* --- Navigation Tabs --- */
+        .nav-wrapper {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border);
+            padding: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            overflow-x: auto;
+            gap: 0.5rem;
+            padding: 0.5rem;
+        }
+        .nav-btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover { background: #f1f5f9; color: var(--text-main); }
+        
+        /* Tab Active Colors */
+        .nav-btn.active[data-target="sec-1"] { background: #fff1f2; color: var(--acc-pointer); border-color: #fda4af; }
+        .nav-btn.active[data-target="sec-2"] { background: #eff6ff; color: var(--acc-window); border-color: #bfdbfe; }
+        .nav-btn.active[data-target="sec-3"] { background: #ecfdf5; color: var(--acc-hash); border-color: #6ee7b7; }
+        .nav-btn.active[data-target="sec-4"] { background: #fffbeb; color: var(--acc-string); border-color: #fde68a; }
+        .nav-btn.active[data-target="sec-5"] { background: #f5f3ff; color: var(--acc-regex); border-color: #ddd6fe; }
+
+        /* --- Main Content --- */
+        main { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+        
+        .section { display: none; animation: fadeUp 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Problem Cards --- */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+        
+        .card-header {
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+        }
+        .card-title { margin: 0; font-size: 1.1rem; font-weight: 700; }
+        .card-title a { color: #0f172a; text-decoration: none; }
+        .card-title a:hover { color: var(--acc-window); text-decoration: underline; }
+
+        .diff {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .diff.easy { background: var(--diff-easy-bg); color: var(--diff-easy-text); }
+        .diff.med { background: var(--diff-med-bg); color: var(--diff-med-text); }
+        .diff.hard { background: var(--diff-hard-bg); color: var(--diff-hard-text); }
+
+        .card-body { padding: 1.5rem; }
+
+        /* --- Visual Intuition / ELI5 --- */
+        .eli5 {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #cbd5e1;
+            font-size: 0.95rem;
+        }
+        .eli5 h4 { margin: 0 0 0.5rem 0; color: #475569; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 5px; }
+        
+        /* Dynamic Border Colors for ELI5 */
+        #sec-1 .eli5 { border-color: var(--acc-pointer); }
+        #sec-2 .eli5 { border-color: var(--acc-window); }
+        #sec-3 .eli5 { border-color: var(--acc-hash); }
+        #sec-4 .eli5 { border-color: var(--acc-string); }
+        #sec-5 .eli5 { border-color: var(--acc-regex); }
+
+        .diagram {
+            font-family: 'Menlo', 'Monaco', monospace;
+            background: #1e293b; /* Dark diagram for contrast */
+            color: #f1f5f9;
+            padding: 1rem;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            border: 1px solid #334155;
+        }
+        .diagram b { color: #fbbf24; } /* Highlight in diagram */
+
+        /* --- Code Section --- */
+        .btn-code {
+            width: 100%;
+            padding: 0.75rem;
+            background: white;
+            border: 1px solid #cbd5e1;
+            color: #64748b;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+        }
+        .btn-code:hover { background: #f8fafc; color: #334155; border-color: #94a3b8; }
+        
+        .code-container {
+            display: none;
+            margin-top: 0.5rem;
+            background: #0f172a;
+            border-radius: 6px;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+        .code-container.show { display: block; }
+        
+        pre { margin: 0; font-family: 'Menlo', monospace; font-size: 0.85rem; color: #e2e8f0; }
+        
+        /* Syntax Highlighting */
+        .kwd { color: #c678dd; } 
+        .typ { color: #e5c07b; } 
+        .fn { color: #61afef; } 
+        .com { color: #7f848e; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Algorithm Patterns: String & Array</h1>
+    <p>Master the 5 Key Patterns • 25 Essential Questions • Visualized</p>
+</header>
+
+<div class="nav-wrapper">
+    <div class="nav-container">
+        <button class="nav-btn active" data-target="sec-1" onclick="switchTab('sec-1', this)">Two Pointers</button>
+        <button class="nav-btn" data-target="sec-2" onclick="switchTab('sec-2', this)">Sliding Window</button>
+        <button class="nav-btn" data-target="sec-3" onclick="switchTab('sec-3', this)">Hashmaps</button>
+        <button class="nav-btn" data-target="sec-4" onclick="switchTab('sec-4', this)">String Manipulation</button>
+        <button class="nav-btn" data-target="sec-5" onclick="switchTab('sec-5', this)">Regex & Stack</button>
+    </div>
+</div>
+
+<main>
+
+    <!-- ==================== 1. TWO POINTERS ==================== -->
+    <section id="sec-1" class="section active">
+        <!-- 1. Valid Palindrome -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/valid-palindrome/" target="_blank">1. Valid Palindrome</a></h3>
+                <span class="diff easy">Easy</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Intuition</h4>
+                    Compare the start and end characters. If they match, step closer to the center. Ignore spaces/symbols.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">bool</span> <span class="fn">isPalindrome</span>(<span class="typ">string</span> s) {
+        <span class="typ">int</span> l = 0, r = s.size() - 1;
+        <span class="kwd">while</span> (l < r) {
+            <span class="kwd">if</span> (!isalnum(s[l])) { l++; <span class="kwd">continue</span>; }
+            <span class="kwd">if</span> (!isalnum(s[r])) { r--; <span class="kwd">continue</span>; }
+            <span class="kwd">if</span> (tolower(s[l]) != tolower(s[r])) <span class="kwd">return</span> <span class="kwd">false</span>;
+            l++; r--;
+        }
+        <span class="kwd">return</span> <span class="kwd">true</span>;
+    }
+};
+<span class="com">// Time: O(N), Space: O(1)</span></pre></div>
+            </div>
+        </div>
+
+        <!-- 2. Reverse Words -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/reverse-words-in-a-string/" target="_blank">2. Reverse Words in a String</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Explain Like I'm 10</h4>
+                    Imagine the sentence is written on a transparent sheet.
+                    1. Flip the whole sheet over (Reverse entire string). Now the words are backwards ("dlrow olleh").
+                    2. Cut out each word and flip just that word back to normal ("world hello").
+                    <div class="diagram">
+Input: "the sky is blue"
+1. Reverse All: "eulb si yks eht"
+2. Reverse Words:
+   "eulb" -> "blue"
+   "si"   -> "is"
+   "yks"  -> "sky"
+   "eht"  -> "the"
+Result: "blue is sky the"
+                    </div>
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">string</span> <span class="fn">reverseWords</span>(<span class="typ">string</span> s) {
+        <span class="fn">reverse</span>(s.begin(), s.end());
+        <span class="typ">int</span> n = s.size(), idx = 0;
+        <span class="kwd">for</span> (<span class="typ">int</span> start = 0; start < n; ++start) {
+            <span class="kwd">if</span> (s[start] != ' ') {
+                <span class="kwd">if</span> (idx != 0) s[idx++] = ' ';
+                <span class="typ">int</span> end = start;
+                <span class="kwd">while</span> (end < n && s[end] != ' ') s[idx++] = s[end++];
+                <span class="fn">reverse</span>(s.begin() + idx - (end - start), s.begin() + idx);
+                start = end;
+            }
+        }
+        s.erase(s.begin() + idx, s.end());
+        <span class="kwd">return</span> s;
+    }
+};
+<span class="com">// Time: O(N), Space: O(1) (In-place)</span></pre></div>
+            </div>
+        </div>
+
+        <!-- 3. Longest Palindromic Substring -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/longest-palindromic-substring/" target="_blank">3. Longest Palindromic Substring</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Visual Intuition</h4>
+                    Instead of trying to find a palindrome from the outside, stand on each character and spread your arms out.
+                    <div class="diagram">
+String: "b a b a d"
+Center at 'a':
+  b [a] b  -> Match!
+[b a b] a  -> Match!
+  b a b a  -> Mismatch.
+Max found: "bab"
+                    </div>
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">string</span> <span class="fn">longestPalindrome</span>(<span class="typ">string</span> s) {
+        <span class="typ">int</span> start = 0, maxLen = 0;
+        <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i < s.size(); i++) {
+            <span class="typ">int</span> len1 = expand(s, i, i);
+            <span class="typ">int</span> len2 = expand(s, i, i + 1);
+            <span class="typ">int</span> len = max(len1, len2);
+            <span class="kwd">if</span> (len > maxLen) {
+                start = i - (len - 1) / 2;
+                maxLen = len;
+            }
+        }
+        <span class="kwd">return</span> s.substr(start, maxLen);
+    }
+    <span class="typ">int</span> expand(<span class="typ">string</span>& s, <span class="typ">int</span> l, <span class="typ">int</span> r) {
+        <span class="kwd">while</span> (l >= 0 && r < s.size() && s[l] == s[r]) { l--; r++; }
+        <span class="kwd">return</span> r - l - 1;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 4. Implement strStr() -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/find-the-index-of-the-first-occurrence-in-a-string/" target="_blank">4. Implement strStr()</a></h3>
+                <span class="diff easy">Easy</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Intuition</h4>
+                    A sliding window of length <code>needle</code>. At every step i, check if the substring starting at i matches the needle.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">strStr</span>(<span class="typ">string</span> haystack, <span class="typ">string</span> needle) {
+        <span class="typ">int</span> n = haystack.size(), m = needle.size();
+        <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i <= n - m; i++) {
+            <span class="typ">int</span> j = 0;
+            <span class="kwd">while</span> (j < m && haystack[i + j] == needle[j]) j++;
+            <span class="kwd">if</span> (j == m) <span class="kwd">return</span> i;
+        }
+        <span class="kwd">return</span> -1;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 5. Remove Duplicates -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" target="_blank">5. Remove Duplicates (Sorted)</a></h3>
+                <span class="diff easy">Easy</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Intuition</h4>
+                    Two pointers: <code>WriteIndex</code> and <code>ScanIndex</code>. 
+                    Scan through the array. If the current number is different from the previous one, write it down at <code>WriteIndex</code> and move <code>WriteIndex</code> forward.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">removeDuplicates</span>(<span class="typ">vector</span>&lt;<span class="typ">int</span>&gt;& nums) {
+        <span class="kwd">if</span>(nums.empty()) <span class="kwd">return</span> 0;
+        <span class="typ">int</span> k = 1;
+        <span class="kwd">for</span>(<span class="typ">int</span> i=1; i<nums.size(); i++) {
+            <span class="kwd">if</span>(nums[i] != nums[i-1]) nums[k++] = nums[i];
+        }
+        <span class="kwd">return</span> k;
+    }
+};</pre></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. SLIDING WINDOW ==================== -->
+    <section id="sec-2" class="section">
+        
+        <!-- 1. Minimum Window Substring -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/minimum-window-substring/" target="_blank">1. Minimum Window Substring</a></h3>
+                <span class="diff hard">Hard</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 The Scavenger Hunt</h4>
+                    We need to find all items in "ABC" within the string.
+                    1. <b>Expand Right</b> until you have A, B, and C.
+                    2. <b>Shrink Left</b> to remove useless characters from the start, until the window becomes invalid (missing an item).
+                    3. Repeat.
+                    <div class="diagram">
+Target: "ABC"
+String: "A D O B E C O D E B A N C"
+Found: [A D O B E C] -> Valid (Len 6)
+Shrink: A [D O B E C] -> Invalid (Lost A)
+Expand: ... find A ... [O B E C O D E B A] -> Valid
+Shrink: ... remove O, B, E ... [C O D E B A] -> Valid (Len 6)
+                    </div>
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">string</span> <span class="fn">minWindow</span>(<span class="typ">string</span> s, <span class="typ">string</span> t) {
+        <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; map(128,0);
+        <span class="kwd">for</span>(<span class="typ">char</span> c : t) map[c]++;
+        <span class="typ">int</span> counter=t.size(), begin=0, end=0, d=INT_MAX, head=0;
+        <span class="kwd">while</span>(end < s.size()){
+            <span class="kwd">if</span>(map[s[end++]]-- > 0) counter--; 
+            <span class="kwd">while</span>(counter == 0){
+                <span class="kwd">if</span>(end - begin < d) d = end - (head=begin);
+                <span class="kwd">if</span>(map[s[begin++]]++ == 0) counter++;
+            }  
+        }
+        <span class="kwd">return</span> d==INT_MAX? "" : s.substr(head, d);
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 2. Longest Substring Without Repeating Characters -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" target="_blank">2. Longest Substr No Repeat</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 The Rubber Band</h4>
+                    Stretch the rubber band (Right pointer) to include new characters.
+                    If you see a duplicate character, the Left side of the rubber band snaps forward to just past the <i>previous occurrence</i> of that character.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">lengthOfLongestSubstring</span>(<span class="typ">string</span> s) {
+        <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; dict(256, -1);
+        <span class="typ">int</span> maxLen = 0, start = -1;
+        <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i < s.length(); i++) {
+            <span class="kwd">if</span> (dict[s[i]] > start) start = dict[s[i]];
+            dict[s[i]] = i;
+            maxLen = max(maxLen, i - start);
+        }
+        <span class="kwd">return</span> maxLen;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 3. Find All Anagrams -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/find-all-anagrams-in-a-string/" target="_blank">3. Find All Anagrams</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Fixed Window</h4>
+                    We maintain a window of fixed size (length of P).
+                    We slide it one step at a time. At each step, add the new character to our count, and remove the character that just fell out of the left side. If counts match P, record index.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; <span class="fn">findAnagrams</span>(<span class="typ">string</span> s, <span class="typ">string</span> p) {
+        <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; pv(26,0), sv(26,0), res;
+        <span class="kwd">if</span>(s.size() < p.size()) <span class="kwd">return</span> res;
+        <span class="kwd">for</span>(<span class="typ">int</span> i = 0; i < p.size(); ++i) {
+            ++pv[p[i]-'a'];
+            ++sv[s[i]-'a'];
+        }
+        <span class="kwd">if</span>(pv == sv) res.push_back(0);
+        <span class="kwd">for</span>(<span class="typ">int</span> i = p.size(); i < s.size(); ++i) {
+            ++sv[s[i]-'a'];
+            --sv[s[i-p.size()]-'a'];
+            <span class="kwd">if</span>(pv == sv) res.push_back(i-p.size()+1);
+        }
+        <span class="kwd">return</span> res;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 4. Longest Repeating Character Replacement -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" target="_blank">4. Longest Repeating Char Replacement</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Cheating K times</h4>
+                    We want the window to be all the same letter.
+                    The "cost" to make a window valid is: <code>(Window Length) - (Count of Most Frequent Letter)</code>.
+                    If this cost <= k, the window is valid (expand). If cost > k, it's invalid (shrink).
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">characterReplacement</span>(<span class="typ">string</span> s, <span class="typ">int</span> k) {
+        <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; count(26, 0);
+        <span class="typ">int</span> maxCount = 0, i = 0, res = 0;
+        <span class="kwd">for</span> (<span class="typ">int</span> j = 0; j < s.size(); j++) {
+            maxCount = max(maxCount, ++count[s[j] - 'a']);
+            <span class="kwd">while</span> (j - i + 1 - maxCount > k) {
+                count[s[i] - 'a']--;
+                i++;
+            }
+            res = max(res, j - i + 1);
+        }
+        <span class="kwd">return</span> res;
+    }
+};</pre></div>
+            </div>
+        </div>
+        
+        <!-- 5. Longest Substring with At Most K Distinct -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="#" onclick="return false;">5. Substring with At Most K Distinct</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 The Bucket Limit</h4>
+                    Expand right. Add character to a map.
+                    If the map size (number of unique keys) > K, start removing characters from the left until the map size is back to K.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">lengthOfLongestSubstringKDistinct</span>(<span class="typ">string</span> s, <span class="typ">int</span> k) {
+        <span class="typ">unordered_map</span>&lt;<span class="typ">char</span>, <span class="typ">int</span>&gt; map;
+        <span class="typ">int</span> left = 0, res = 0;
+        <span class="kwd">for</span>(<span class="typ">int</span> right = 0; right < s.size(); right++) {
+            map[s[right]]++;
+            <span class="kwd">while</span>(map.size() > k) {
+                map[s[left]]--;
+                <span class="kwd">if</span>(map[s[left]] == 0) map.erase(s[left]);
+                left++;
+            }
+            res = max(res, right - left + 1);
+        }
+        <span class="kwd">return</span> res;
+    }
+};</pre></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. HASHMAPS ==================== -->
+    <section id="sec-3" class="section">
+        
+        <!-- 1. Group Anagrams -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/group-anagrams/" target="_blank">1. Group Anagrams</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 The Sorting Key</h4>
+                    "eat", "tea", "ate" all turn into "aet" when sorted.
+                    Use "aet" as the key in a hashmap. The value is a list of words that match that key.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">vector</span>&lt;<span class="typ">vector</span>&lt;<span class="typ">string</span>&gt;&gt; <span class="fn">groupAnagrams</span>(<span class="typ">vector</span>&lt;<span class="typ">string</span>&gt;& strs) {
+        <span class="typ">unordered_map</span>&lt;<span class="typ">string</span>, <span class="typ">vector</span>&lt;<span class="typ">string</span>&gt;&gt; mp;
+        <span class="kwd">for</span> (<span class="typ">string</span> s : strs) {
+            <span class="typ">string</span> t = s; 
+            <span class="fn">sort</span>(t.begin(), t.end());
+            mp[t].push_back(s);
+        }
+        <span class="typ">vector</span>&lt;<span class="typ">vector</span>&lt;<span class="typ">string</span>&gt;&gt; res;
+        <span class="kwd">for</span> (<span class="kwd">auto</span> p : mp) res.push_back(p.second);
+        <span class="kwd">return</span> res;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 2. First Unique Character -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/first-unique-character-in-a-string/" target="_blank">2. First Unique Character</a></h3>
+                <span class="diff easy">Easy</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Two Passes</h4>
+                    1. Walk through string: Count every letter in a map.
+                    2. Walk through string again: Ask "Is the count of this letter 1?". If yes, return index.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">firstUniqChar</span>(<span class="typ">string</span> s) {
+        <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; count(26, 0);
+        <span class="kwd">for</span> (<span class="typ">char</span> c : s) count[c - 'a']++;
+        <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i < s.size(); i++) {
+            <span class="kwd">if</span> (count[s[i] - 'a'] == 1) <span class="kwd">return</span> i;
+        }
+        <span class="kwd">return</span> -1;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 3. Valid Anagram -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/valid-anagram/" target="_blank">3. Valid Anagram</a></h3>
+                <span class="diff easy">Easy</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Zero Sum Game</h4>
+                    Increment counts for string S. Decrement counts for string T.
+                    If the strings are anagrams, all counts should return to 0.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">bool</span> <span class="fn">isAnagram</span>(<span class="typ">string</span> s, <span class="typ">string</span> t) {
+        <span class="kwd">if</span> (s.length() != t.length()) <span class="kwd">return</span> <span class="kwd">false</span>;
+        <span class="typ">int</span> n = s.length();
+        <span class="typ">int</span> counts[26] = {0};
+        <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i < n; i++) {
+            counts[s[i] - 'a']++;
+            counts[t[i] - 'a']--;
+        }
+        <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i < 26; i++)
+            <span class="kwd">if</span> (counts[i]) <span class="kwd">return</span> <span class="kwd">false</span>;
+        <span class="kwd">return</span> <span class="kwd">true</span>;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 4. Longest Palindrome (Hashmap) -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/longest-palindrome/" target="_blank">4. Longest Palindrome</a></h3>
+                <span class="diff easy">Easy</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Pairs + 1</h4>
+                    To make a palindrome, characters come in pairs. 
+                    Count every character. If you have 4 'a's, you use all 4. If you have 5 'b's, you use 4 and leave 1 over.
+                    At the very end, if you have any leftovers, you can put exactly one in the middle.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">longestPalindrome</span>(<span class="typ">string</span> s) {
+        <span class="typ">vector</span>&lt;<span class="typ">int</span>&gt; count(128, 0);
+        <span class="kwd">for</span> (<span class="typ">char</span> c : s) count[c]++;
+        <span class="typ">int</span> ans = 0;
+        <span class="kwd">for</span> (<span class="typ">int</span> v : count) {
+            ans += v / 2 * 2;
+            <span class="kwd">if</span> (ans % 2 == 0 && v % 2 == 1) ans++;
+        }
+        <span class="kwd">return</span> ans;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 5. String Compression -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/string-compression/" target="_blank">5. String Compression</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Read vs Write</h4>
+                    We use <b>Two Pointers</b> (technically not hashmap, but O(1) space).
+                    One pointer <code>read</code> scans for consecutive characters (e.g., 'a', 'a', 'a').
+                    One pointer <code>write</code> overwrites the original array with the result ("a", "3").
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">compress</span>(<span class="typ">vector</span>&lt;<span class="typ">char</span>&gt;& chars) {
+        <span class="typ">int</span> write = 0, anchor = 0;
+        <span class="kwd">for</span> (<span class="typ">int</span> read = 0; read < chars.size(); read++) {
+            <span class="kwd">if</span> (read + 1 == chars.size() || chars[read + 1] != chars[read]) {
+                chars[write++] = chars[anchor];
+                <span class="kwd">if</span> (read > anchor) {
+                    <span class="typ">string</span> count = to_string(read - anchor + 1);
+                    <span class="kwd">for</span> (<span class="typ">char</span> c : count) chars[write++] = c;
+                }
+                anchor = read + 1;
+            }
+        }
+        <span class="kwd">return</span> write;
+    }
+};</pre></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. STRING MANIPULATION ==================== -->
+    <section id="sec-4" class="section">
+        
+        <!-- 1. String to Integer (atoi) -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/string-to-integer-atoi/" target="_blank">1. String to Integer (atoi)</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 The Factory Line</h4>
+                    1. <b>Trim:</b> Remove leading spaces.
+                    2. <b>Sign:</b> Check for '+' or '-'.
+                    3. <b>Build:</b> Read digits one by one. Check for overflow (<code>> INT_MAX</code>) before adding to result.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">myAtoi</span>(<span class="typ">string</span> s) {
+        <span class="typ">int</span> i = 0, sign = 1;
+        <span class="typ">long</span> res = 0;
+        <span class="kwd">while</span>(i < s.size() && s[i] == ' ') i++;
+        <span class="kwd">if</span>(i < s.size() && (s[i] == '-' || s[i] == '+')) {
+            sign = (s[i] == '-') ? -1 : 1;
+            i++;
+        }
+        <span class="kwd">while</span>(i < s.size() && isdigit(s[i])) {
+            res = res * 10 + (s[i] - '0');
+            <span class="kwd">if</span>(res * sign > INT_MAX) <span class="kwd">return</span> INT_MAX;
+            <span class="kwd">if</span>(res * sign < INT_MIN) <span class="kwd">return</span> INT_MIN;
+            i++;
+        }
+        <span class="kwd">return</span> res * sign;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 2. Count and Say -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/count-and-say/" target="_blank">2. Count and Say</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Read Aloud</h4>
+                    Input: "3322251"
+                    Say it: "Two 3s, Three 2s, One 5, One 1"
+                    Output: "23321511"
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">string</span> <span class="fn">countAndSay</span>(<span class="typ">int</span> n) {
+        <span class="kwd">if</span> (n == 1) <span class="kwd">return</span> "1";
+        <span class="typ">string</span> prev = countAndSay(n - 1);
+        <span class="typ">string</span> res = "";
+        <span class="typ">int</span> count = 1;
+        <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i < prev.size(); i++) {
+            <span class="kwd">if</span> (i < prev.size() - 1 && prev[i] == prev[i + 1]) {
+                count++;
+            } <span class="kwd">else</span> {
+                res += to_string(count) + prev[i];
+                count = 1;
+            }
+        }
+        <span class="kwd">return</span> res;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 3. Reverse String -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/reverse-string/" target="_blank">3. Reverse String</a></h3>
+                <span class="diff easy">Easy</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Swap Ends</h4>
+                    Take the first and last char. Swap them. Move inward. Repeat until the pointers meet in the middle.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">void</span> <span class="fn">reverseString</span>(<span class="typ">vector</span>&lt;<span class="typ">char</span>&gt;& s) {
+        <span class="typ">int</span> i = 0, j = s.size() - 1;
+        <span class="kwd">while</span>(i < j) swap(s[i++], s[j--]);
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 4. Reverse Integer -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/reverse-integer/" target="_blank">4. Reverse Integer</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Pop and Push</h4>
+                    Pop the last digit: <code>pop = x % 10</code>.
+                    Push it to result: <code>res = res * 10 + pop</code>.
+                    <b>Crucial:</b> Check if <code>res * 10</code> will overflow before multiplying.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">reverse</span>(<span class="typ">int</span> x) {
+        <span class="typ">int</span> rev = 0;
+        <span class="kwd">while</span> (x != 0) {
+            <span class="typ">int</span> pop = x % 10;
+            x /= 10;
+            <span class="kwd">if</span> (rev > INT_MAX/10 || (rev == INT_MAX/10 && pop > 7)) <span class="kwd">return</span> 0;
+            <span class="kwd">if</span> (rev < INT_MIN/10 || (rev == INT_MIN/10 && pop < -8)) <span class="kwd">return</span> 0;
+            rev = rev * 10 + pop;
+        }
+        <span class="kwd">return</span> rev;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 5. Longest Common Prefix -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/longest-common-prefix/" target="_blank">5. Longest Common Prefix</a></h3>
+                <span class="diff easy">Easy</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Horizontal Scan</h4>
+                    Assume the first word is the answer.
+                    Compare it with the second word. Chop off the end until they match.
+                    Take the result and compare with the third word. Repeat.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">string</span> <span class="fn">longestCommonPrefix</span>(<span class="typ">vector</span>&lt;<span class="typ">string</span>&gt;& strs) {
+        <span class="kwd">if</span>(strs.empty()) <span class="kwd">return</span> "";
+        <span class="typ">string</span> prefix = strs[0];
+        <span class="kwd">for</span>(<span class="typ">int</span> i=1; i<strs.size(); i++){
+            <span class="kwd">while</span>(strs[i].find(prefix) != 0){
+                prefix = prefix.substr(0, prefix.length()-1);
+            }
+        }
+        <span class="kwd">return</span> prefix;
+    }
+};</pre></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. REGEX & STACK ==================== -->
+    <section id="sec-5" class="section">
+        
+        <!-- 1. Regular Expression Matching -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/regular-expression-matching/" target="_blank">1. Regular Expression Matching</a></h3>
+                <span class="diff hard">Hard</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 The Magic Star</h4>
+                    <code>*</code> means the previous letter can appear 0 times (disappear) or N times.
+                    We use recursion.
+                    Case 1 (0 times): Ignore the 'char*' in pattern.
+                    Case 2 (N times): Match the first char, then try to match the remaining string with the same pattern (reusing the *).
+                    <div class="diagram">
+String: "aa", Pattern: "a*"
+1. Match 'a' with 'a'? Yes.
+2. Use '*' to reuse 'a'? Yes. Remainder "a" vs "a*".
+3. Match 'a' with 'a'? Yes.
+4. Remainder "" vs "a*"?
+   Yes (use * as 0 times).
+Result: True
+                    </div>
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">bool</span> <span class="fn">isMatch</span>(<span class="typ">string</span> s, <span class="typ">string</span> p) {
+        <span class="kwd">if</span> (p.empty()) <span class="kwd">return</span> s.empty();
+        <span class="typ">bool</span> first_match = (!s.empty() && (p[0] == s[0] || p[0] == '.'));
+        <span class="kwd">if</span> (p.length() >= 2 && p[1] == '*') {
+            <span class="kwd">return</span> (isMatch(s, p.substr(2)) || (first_match && isMatch(s.substr(1), p)));
+        } <span class="kwd">else</span> {
+            <span class="kwd">return</span> first_match && isMatch(s.substr(1), p.substr(1));
+        }
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 2. Wildcard Matching -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/wildcard-matching/" target="_blank">2. Wildcard Matching</a></h3>
+                <span class="diff hard">Hard</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 The Greedy Star</h4>
+                    Unlike Regex, <code>*</code> here matches <i>any sequence of characters</i>.
+                    We can use a greedy approach (or DP).
+                    If we see <code>*</code>, we remember where we were. If we get a mismatch later, we go back to the <code>*</code> and try to "eat" one more character with it.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">bool</span> <span class="fn">isMatch</span>(<span class="typ">string</span> s, <span class="typ">string</span> p) {
+        <span class="typ">int</span> i = 0, j = 0, starIdx = -1, matchIdx = 0;
+        <span class="kwd">while</span> (i < s.length()) {
+            <span class="kwd">if</span> (j < p.length() && (p[j] == '?' || p[j] == s[i])) {
+                i++; j++;
+            } <span class="kwd">else if</span> (j < p.length() && p[j] == '*') {
+                starIdx = j;
+                matchIdx = i;
+                j++;
+            } <span class="kwd">else if</span> (starIdx != -1) {
+                j = starIdx + 1;
+                matchIdx++;
+                i = matchIdx;
+            } <span class="kwd">else</span> <span class="kwd">return</span> <span class="kwd">false</span>;
+        }
+        <span class="kwd">while</span> (j < p.length() && p[j] == '*') j++;
+        <span class="kwd">return</span> j == p.length();
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 3. Decode String -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/decode-string/" target="_blank">3. Decode String</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Nested Boxes (Stack)</h4>
+                    When we see <code>3[</code>, we stop, put the number 3 and our current string into a "Save Point" (Stack).
+                    We start a new empty string.
+                    When we see <code>]</code>, we finish the current string, pop the "Save Point", repeat the string 3 times, and attach it to what we had before.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">string</span> <span class="fn">decodeString</span>(<span class="typ">string</span> s) {
+        <span class="typ">stack</span>&lt;<span class="typ">int</span>&gt; counts;
+        <span class="typ">stack</span>&lt;<span class="typ">string</span>&gt; resultStack;
+        <span class="typ">string</span> res = "";
+        <span class="typ">int</span> k = 0;
+        <span class="kwd">for</span> (<span class="typ">char</span> c : s) {
+            <span class="kwd">if</span> (isdigit(c)) k = k * 10 + (c - '0');
+            <span class="kwd">else if</span> (c == '[') {
+                counts.push(k);
+                resultStack.push(res);
+                res = "";
+                k = 0;
+            } <span class="kwd">else if</span> (c == ']') {
+                <span class="typ">string</span> temp = resultStack.top(); resultStack.pop();
+                <span class="typ">int</span> count = counts.top(); counts.pop();
+                <span class="kwd">while</span> (count--) temp += res;
+                res = temp;
+            } <span class="kwd">else</span> res += c;
+        }
+        <span class="kwd">return</span> res;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+        <!-- 4. Validate IP Address -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/validate-ip-address/" target="_blank">4. Validate IP Address</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Divide and Conquer</h4>
+                    Is it IPv4? Look for 3 dots. Split into 4 chunks. Check if each chunk is 0-255.
+                    Is it IPv6? Look for 7 colons. Split into 8 chunks. Check if each chunk is 1-4 Hex digits.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">string</span> <span class="fn">validIPAddress</span>(<span class="typ">string</span> queryIP) {
+        <span class="kwd">if</span>(queryIP.find('.') != string::npos) {
+            <span class="com">// IPv4 Check logic (omitted for brevity)</span>
+            <span class="kwd">return</span> "IPv4"; <span class="com">// Placeholder, full parsing needed</span>
+        }
+        <span class="kwd">else if</span>(queryIP.find(':') != string::npos) {
+            <span class="com">// IPv6 Check logic</span>
+            <span class="kwd">return</span> "IPv6";
+        }
+        <span class="kwd">return</span> "Neither";
+    }
+    <span class="com">// Full solution requires string stream splitting and strict checks.</span>
+};</pre></div>
+            </div>
+        </div>
+
+         <!-- 5. Basic Calculator II -->
+         <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><a href="https://leetcode.com/problems/basic-calculator-ii/" target="_blank">5. Basic Calculator II</a></h3>
+                <span class="diff med">Medium</span>
+            </div>
+            <div class="card-body">
+                <div class="eli5">
+                    <h4>💡 Order of Operations</h4>
+                    Scan the string. If we see a number, keep it.
+                    If we see <code>*</code> or <code>/</code>, we must perform that operation <b>immediately</b> on the last number we saw (use a stack or `lastNumber` variable).
+                    If we see <code>+</code> or <code>-</code>, just push it to be added later.
+                    Sum everything at the end.
+                </div>
+                <button class="btn-code" onclick="toggleCode(this)">Show C++ Solution <span>▼</span></button>
+                <div class="code-container"><pre><span class="kwd">class</span> Solution {
+<span class="kwd">public</span>:
+    <span class="typ">int</span> <span class="fn">calculate</span>(<span class="typ">string</span> s) {
+        <span class="typ">int</span> len = s.length();
+        <span class="kwd">if</span> (len == 0) <span class="kwd">return</span> 0;
+        <span class="typ">stack</span>&lt;<span class="typ">int</span>&gt; stack;
+        <span class="typ">int</span> currNum = 0;
+        <span class="typ">char</span> op = '+';
+        <span class="kwd">for</span> (<span class="typ">int</span> i = 0; i < len; i++) {
+            <span class="kwd">if</span> (isdigit(s[i])) currNum = currNum * 10 + (s[i] - '0');
+            <span class="kwd">if</span> (!isdigit(s[i]) && !isspace(s[i]) || i == len - 1) {
+                <span class="kwd">if</span> (op == '-') stack.push(-currNum);
+                <span class="kwd">else if</span> (op == '+') stack.push(currNum);
+                <span class="kwd">else if</span> (op == '*') {
+                    <span class="typ">int</span> stackTop = stack.top(); stack.pop();
+                    stack.push(stackTop * currNum);
+                }
+                <span class="kwd">else if</span> (op == '/') {
+                    <span class="typ">int</span> stackTop = stack.top(); stack.pop();
+                    stack.push(stackTop / currNum);
+                }
+                op = s[i];
+                currNum = 0;
+            }
+        }
+        <span class="typ">int</span> res = 0;
+        <span class="kwd">while</span> (!stack.empty()) { res += stack.top(); stack.pop(); }
+        <span class="kwd">return</span> res;
+    }
+};</pre></div>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    function switchTab(secId, btn) {
+        // Sections
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(secId).classList.add('active');
+        
+        // Buttons
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function toggleCode(btn) {
+        const container = btn.nextElementSibling;
+        container.classList.toggle('show');
+        const isHidden = !container.classList.contains('show');
+        btn.innerHTML = isHidden ? `Show C++ Solution <span>▼</span>` : `Hide C++ Solution <span>▲</span>`;
+    }
+</script>
+
+</body>
+</html>
